@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sun Pyeria — Ultimate Discord Bot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080810;
+      --surface: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08);
+      --purple: #a855f7;
+      --purple-dim: rgba(168,85,247,0.15);
+      --gold: #f4b942;
+      --gold-dim: rgba(244,185,66,0.12);
+      --text: #e8e8f0;
+      --muted: #7a7a9a;
+      --glow: rgba(168,85,247,0.35);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── BG MESH ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 20% 10%, rgba(168,85,247,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(244,185,66,0.10) 0%, transparent 55%),
+        radial-gradient(ellipse 40% 60% at 60% 30%, rgba(96,60,180,0.12) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Grain overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+
+    /* ── LAYOUT ── */
+    .wrap { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 18px 0;
+      backdrop-filter: blur(20px);
+      background: rgba(8,8,16,0.7);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner { display: flex; align-items: center; justify-content: space-between; }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: -0.02em;
+    }
+    .logo span { color: var(--purple); }
+    .nav-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: var(--purple-dim);
+      color: var(--purple);
+      border: 1px solid rgba(168,85,247,0.3);
+      padding: 4px 10px;
+      border-radius: 99px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 110px 0 80px;
+      text-align: center;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: var(--gold-dim);
+      border: 1px solid rgba(244,185,66,0.2);
+      padding: 6px 16px;
+      border-radius: 99px;
+      margin-bottom: 32px;
+      animation: fadeUp 0.8s ease both;
+    }
+    .hero-eyebrow::before { content: '✦'; }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -0.04em;
+      animation: fadeUp 0.8s ease 0.1s both;
+    }
+    h1 .sun { color: var(--gold); }
+    h1 .pyeria { color: var(--purple); }
+
+    .hero-sub {
+      margin: 24px auto 0;
+      max-width: 520px;
+      font-size: 1.05rem;
+      color: var(--muted);
+      line-height: 1.7;
+      animation: fadeUp 0.8s ease 0.2s both;
+    }
+
+    /* ── CTA ── */
+    .cta-row {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 44px;
+      animation: fadeUp 0.8s ease 0.3s both;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 14px 28px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.07);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .btn:hover::after { opacity: 1; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+      color: #fff;
+      box-shadow: 0 4px 28px rgba(168,85,247,0.4);
+    }
+    .btn-primary:hover { box-shadow: 0 6px 36px rgba(168,85,247,0.6); }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .btn-ghost:hover { border-color: rgba(168,85,247,0.4); }
+
+    .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    /* ── STATS ROW ── */
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin: 64px 0;
+      flex-wrap: wrap;
+      animation: fadeUp 0.8s ease 0.4s both;
+    }
+    .stat {
+      padding: 24px 40px;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .stat:last-child { border-right: none; }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--purple);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 6px;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--purple) 50%, transparent);
+      margin: 0 auto;
+      max-width: 400px;
+      opacity: 0.4;
+    }
+
+    /* ── SECTION TITLE ── */
+    .section-head {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .section-head h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .section-head p {
+      color: var(--muted);
+      margin-top: 12px;
+      font-size: 0.95rem;
+    }
+
+    /* ── FEATURES GRID ── */
+    section.features { padding: 80px 0; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .feat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .feat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(168,85,247,0.5), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .feat-card:hover { border-color: rgba(168,85,247,0.3); transform: translateY(-4px); box-shadow: 0 8px 32px rgba(168,85,247,0.12); }
+    .feat-card:hover::before { opacity: 1; }
+
+    .feat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 16px;
+      background: var(--purple-dim);
+      border: 1px solid rgba(168,85,247,0.2);
+    }
+    .feat-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .feat-card p {
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ── DOWNLOAD SECTION ── */
+    section.download { padding: 80px 0 100px; }
+
+    .download-card {
+      background: linear-gradient(135deg, rgba(168,85,247,0.08) 0%, rgba(124,58,237,0.05) 100%);
+      border: 1px solid rgba(168,85,247,0.25);
+      border-radius: 24px;
+      padding: 56px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 0 80px rgba(168,85,247,0.08);
+    }
+    .download-card::before {
+      content: '';
+      position: absolute;
+      top: -60px; left: 50%; transform: translateX(-50%);
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(168,85,247,0.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .download-card h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      position: relative;
+    }
+    .download-card p {
+      color: var(--muted);
+      margin: 16px auto 0;
+      max-width: 460px;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      position: relative;
+    }
+
+    .file-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 32px auto;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      position: relative;
+    }
+    .file-info .fname {
+      font-family: 'Syne', sans-serif;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .file-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--purple);
+      animation: pulse 2s ease infinite;
+    }
+
+    .download-btn-wrap { position: relative; display: inline-block; }
+    .download-btn-wrap .glow-ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #a855f7, #7c3aed);
+      opacity: 0;
+      filter: blur(12px);
+      transition: opacity 0.3s;
+      z-index: -1;
+    }
+    .download-btn-wrap:hover .glow-ring { opacity: 0.6; }
+
+    .btn-download {
+      font-size: 1.1rem;
+      padding: 18px 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+      color: #fff;
+      box-shadow: 0 4px 32px rgba(168,85,247,0.45);
+    }
+    .btn-download:hover { transform: translateY(-3px); box-shadow: 0 8px 44px rgba(168,85,247,0.65); }
+
+    .requirements {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 32px;
+      position: relative;
+    }
+    .req-tag {
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 14px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .req-tag span { color: var(--text); }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 32px 0;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+    footer p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--purple); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .stat { padding: 18px 22px; }
+      .stat-num { font-size: 1.7rem; }
+      .download-card { padding: 40px 24px; }
+      .feat-card { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="wrap inner">
+      <div class="logo">Sun <span>Pyeria</span></div>
+      <div class="nav-badge">v1.0.0 Stable</div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-eyebrow">PyeroX Development — Discord Bot</div>
+      <h1><span class="sun">Sun</span> <span class="pyeria">Pyeria</span></h1>
+      <p class="hero-sub">
+        The ultimate all-in-one Discord bot — 190+ prefix commands, 120+ slash commands, multi-platform music, advanced moderation, and much more.
+      </p>
+      <div class="cta-row">
+        <a href="#download" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v10M7 14l5 5 5-5"/><path d="M4 20h16"/></svg>
+          Download Bot
+        </a>
+        <a href="#features" class="btn btn-ghost">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          View Features
+        </a>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num">190+</div>
+        <div class="stat-label">Prefix Commands</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">120+</div>
+        <div class="stat-label">Slash Commands</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">4</div>
+        <div class="stat-label">Music Platforms</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">v14</div>
+        <div class="stat-label">Discord.js</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- FEATURES -->
+    <section class="features" id="features">
+      <div class="section-head">
+        <h2>Everything You Need</h2>
+        <p>Built with a modular architecture for stability and scale.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feat-card">
+          <div class="feat-icon">🎵</div>
+          <h3>Multi-Platform Music</h3>
+          <p>Stream from YouTube, Spotify, Apple Music & SoundCloud via Lavalink with queue, filters & 24/7 mode.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🛡️</div>
+          <h3>Advanced Moderation</h3>
+          <p>Full suite: ban, kick, mute, warn, slowmode, lockdown — keep your server clean and safe.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🎫</div>
+          <h3>Ticket System</h3>
+          <p>Professional support tickets with panels, categories, transcripts and staff management.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🎉</div>
+          <h3>Giveaways</h3>
+          <p>Create and manage giveaways with requirements, reroll, entries and scheduled endings.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🔊</div>
+          <h3>Music Filters</h3>
+          <p>Bassboost, Nightcore, Vaporwave, 8D, Karaoke and many more audio enhancement filters.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">⚡</div>
+          <h3>Hybrid Sharding</h3>
+          <p>Powered by discord-hybrid-sharding for maximum uptime, performance and scalability.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🗃️</div>
+          <h3>Persistent Storage</h3>
+          <p>Lightning-fast Better-SQLite3 database — no external DB needed, auto-initialized on start.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🎮</div>
+          <h3>Fun & Utility</h3>
+          <p>Rank cards, meme generation, image processing, polls, embeds and much more for engagement.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- DOWNLOAD -->
+    <section class="download" id="download">
+      <div class="download-card">
+        <h2>Ready to Deploy? 🚀</h2>
+        <p>Download the complete source code, configure your <code style="color:var(--purple);background:var(--purple-dim);padding:2px 6px;border-radius:4px">.env</code> file, and go live in minutes.</p>
+
+        <div>
+          <div class="file-info">
+            <div class="file-dot"></div>
+            <span class="fname">Sun_Pyeria.zip</span>
+            <span>•</span>
+            <span>discord.js v14</span>
+            <span>•</span>
+            <span>Node.js ≥ 18</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="download-btn-wrap">
+            <div class="glow-ring"></div>
+            <a class="btn btn-download" href="Sun_Pyeria.zip" download="Sun_Pyeria.zip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="20" height="20"><path d="M12 5v10M7 14l5 5 5-5"/><path d="M4 20h16"/></svg>
+              Download Source Code
+            </a>
+          </div>
+        </div>
+
+        <div class="requirements">
+          <div class="req-tag">Node.js <span>≥ 18</span></div>
+          <div class="req-tag">Lavalink <span>Required for music</span></div>
+          <div class="req-tag">SQLite3 <span>Auto-initialized</span></div>
+          <div class="req-tag">Discord Bot Token</div>
+          <div class="req-tag">MIT Licensed</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="wrap">
+      <p>
+        Built with ❤️ by <a href="https://dsc.gg/pyerox" target="_blank">PyeroX Development</a> &nbsp;·&nbsp;
+        Support: <a href="https://dsc.gg/pyerox" target="_blank">dsc.gg/pyerox</a>
+        &nbsp;·&nbsp; Personal, non-commercial use only.
+      </p>
+    </div>
+  </footer>
+
+</body>
+</html>
